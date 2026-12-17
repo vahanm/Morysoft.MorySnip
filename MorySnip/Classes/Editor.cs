@@ -549,7 +549,8 @@ public partial class Editor
                         e.Location,
                         2,
                         50
-                    );
+                    )
+                    { Offset = this.imagePosition };
                     break;
                 }
 

@@ -1,11 +1,10 @@
 ﻿using System.Drawing;
+using System.Drawing.Drawing2D;
 
 namespace Morysoft.MorySnip.Classes.Layers;
 
 public class LayerMagnifier : Layer
 {
-    private bool isValid;
-
     public LayerMagnifier()
     {
     }
@@ -26,7 +25,7 @@ public class LayerMagnifier : Layer
 
     public int Zoom { get; set; }
 
-    public override bool IsValid => this.isValid;
+    public override bool IsValid => this.FirstPoint != this.LastPoint;
 
     public override void Paint(Graphics g)
     {
@@ -69,22 +68,32 @@ public class LayerMagnifier : Layer
         g.TranslateTransform(this.LastPoint.X - this.Radius * this.Zoom, this.LastPoint.Y - this.Radius * this.Zoom);
         g.ScaleTransform(this.Zoom, this.Zoom);
 
-        try
+        using (var fragment = this.GetFragment(source))
+        using (var texture = new TextureBrush(fragment, WrapMode.TileFlipXY))
         {
-            using (var texture = new TextureBrush(this.Texture, source))
-            {
-                g.FillEllipse(texture, magnifier);
-            }
-
-            this.isValid = true;
-        }
-        catch (OutOfMemoryException)
-        {
-            this.isValid = false;
-            g.FillEllipse(this.Brush, magnifier);
+            g.FillEllipse(texture, magnifier);
         }
 
         g.DrawEllipse(this.Pen, magnifier);
         g.ResetTransform();
+    }
+
+    /// <summary>
+    /// The source can be partially or completely outside of the texture, that area is white as the board itself.
+    /// </summary>
+    private Bitmap GetFragment(Rectangle source)
+    {
+        var fragment = new Bitmap(source.Width, source.Height);
+
+        using var g = Graphics.FromImage(fragment);
+
+        g.Clear(Color.White);
+
+        if (this.Texture is not null)
+        {
+            g.DrawImage(this.Texture, this.Offset.X - source.X, this.Offset.Y - source.Y, this.Texture.Width, this.Texture.Height);
+        }
+
+        return fragment;
     }
 }

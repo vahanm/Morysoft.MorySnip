@@ -113,6 +113,26 @@ namespace Morysoft.MorySnip.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap feather_chevron_down_32 {
+            get {
+                object obj = ResourceManager.GetObject("feather_chevron_down_32", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap feather_chevron_up_32 {
+            get {
+                object obj = ResourceManager.GetObject("feather_chevron_up_32", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap feather_chevrons_left {
             get {
                 object obj = ResourceManager.GetObject("feather_chevrons_left", resourceCulture);
@@ -583,6 +603,16 @@ namespace Morysoft.MorySnip.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap feather_trash_32 {
+            get {
+                object obj = ResourceManager.GetObject("feather_trash_32", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap feather_type {
             get {
                 object obj = ResourceManager.GetObject("feather_type", resourceCulture);
@@ -681,6 +711,96 @@ namespace Morysoft.MorySnip.Properties {
         internal static string KeyInstructionShift {
             get {
                 return ResourceManager.GetString("KeyInstructionShift", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Arrow.
+        /// </summary>
+        internal static string LayerArrow {
+            get {
+                return ResourceManager.GetString("LayerArrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free.
+        /// </summary>
+        internal static string LayerFree {
+            get {
+                return ResourceManager.GetString("LayerFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image.
+        /// </summary>
+        internal static string LayerImage {
+            get {
+                return ResourceManager.GetString("LayerImage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Line.
+        /// </summary>
+        internal static string LayerLine {
+            get {
+                return ResourceManager.GetString("LayerLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Magnifier.
+        /// </summary>
+        internal static string LayerMagnifier {
+            get {
+                return ResourceManager.GetString("LayerMagnifier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Number.
+        /// </summary>
+        internal static string LayerNumber {
+            get {
+                return ResourceManager.GetString("LayerNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oval.
+        /// </summary>
+        internal static string LayerOval {
+            get {
+                return ResourceManager.GetString("LayerOval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rectangle.
+        /// </summary>
+        internal static string LayerRect {
+            get {
+                return ResourceManager.GetString("LayerRect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ruler.
+        /// </summary>
+        internal static string LayerRuler {
+            get {
+                return ResourceManager.GetString("LayerRuler", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text.
+        /// </summary>
+        internal static string LayerText {
+            get {
+                return ResourceManager.GetString("LayerText", resourceCulture);
             }
         }
         

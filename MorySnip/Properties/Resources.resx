@@ -322,4 +322,43 @@
   <data name="feather_smile" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\ToolbarIcons\Feather\smile_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="LayerArrow" xml:space="preserve">
+    <value>Arrow</value>
+  </data>
+  <data name="LayerFree" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="LayerImage" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="LayerLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="LayerMagnifier" xml:space="preserve">
+    <value>Magnifier</value>
+  </data>
+  <data name="LayerNumber" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="LayerOval" xml:space="preserve">
+    <value>Oval</value>
+  </data>
+  <data name="LayerRect" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
+  <data name="LayerRuler" xml:space="preserve">
+    <value>Ruler</value>
+  </data>
+  <data name="LayerText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="feather_chevron_up_32" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ToolbarIcons\Feather\chevron-up-32.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="feather_chevron_down_32" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ToolbarIcons\Feather\chevron-down-32.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="feather_trash_32" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ToolbarIcons\Feather\trash-32.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
 </root>

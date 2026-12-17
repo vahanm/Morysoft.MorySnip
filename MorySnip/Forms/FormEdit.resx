@@ -263,7 +263,7 @@
     <value>5, 4, 5, 4</value>
   </data>
   <data name="Panel_Image.Size" type="System.Drawing.Size, System.Drawing">
-    <value>1466, 953</value>
+    <value>1236, 953</value>
   </data>
   <data name="Panel_Image.TabIndex" type="System.Int32, mscorlib">
     <value>8</value>
@@ -272,7 +272,7 @@
     <value>Panel_Image</value>
   </data>
   <data name="&gt;&gt;Panel_Image.Type" xml:space="preserve">
-    <value>System.Windows.Forms.Panel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    <value>Morysoft.MorySnip.Classes.ImagePanel, MorySnip, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="&gt;&gt;Panel_Image.Parent" xml:space="preserve">
     <value>$this</value>
@@ -506,7 +506,7 @@
     <value>$this</value>
   </data>
   <data name="&gt;&gt;ToolStrip_Standard.ZOrder" xml:space="preserve">
-    <value>6</value>
+    <value>7</value>
   </data>
   <data name="Button_Save.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
     <value>Magenta</value>
@@ -874,7 +874,7 @@
     <value>$this</value>
   </data>
   <data name="&gt;&gt;ToolStrip_Draw.ZOrder" xml:space="preserve">
-    <value>5</value>
+    <value>6</value>
   </data>
   <metadata name="Menu_PaintMode.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>657, 17</value>
@@ -924,6 +924,120 @@
   <metadata name="Timer_Update.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>396, 17</value>
   </metadata>
+  <data name="List_Layers.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="List_Layers.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 31</value>
+  </data>
+  <data name="List_Layers.Size" type="System.Drawing.Size, System.Drawing">
+    <value>230, 922</value>
+  </data>
+  <data name="List_Layers.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;List_Layers.Name" xml:space="preserve">
+    <value>List_Layers</value>
+  </data>
+  <data name="&gt;&gt;List_Layers.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ListView, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;List_Layers.Parent" xml:space="preserve">
+    <value>Panel_Layers</value>
+  </data>
+  <data name="&gt;&gt;List_Layers.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <metadata name="Images_Layers.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>1100, 17</value>
+  </metadata>
+  <data name="Images_Layers.ImageSize" type="System.Drawing.Size, System.Drawing">
+    <value>20, 20</value>
+  </data>
+  <metadata name="ToolStrip_Layers.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>1240, 17</value>
+  </metadata>
+  <data name="ToolStrip_Layers.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="ToolStrip_Layers.Size" type="System.Drawing.Size, System.Drawing">
+    <value>230, 31</value>
+  </data>
+  <data name="ToolStrip_Layers.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="ToolStrip_Layers.Text" xml:space="preserve">
+    <value>LayersToolbar</value>
+  </data>
+  <data name="&gt;&gt;ToolStrip_Layers.Name" xml:space="preserve">
+    <value>ToolStrip_Layers</value>
+  </data>
+  <data name="&gt;&gt;ToolStrip_Layers.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStrip, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ToolStrip_Layers.Parent" xml:space="preserve">
+    <value>Panel_Layers</value>
+  </data>
+  <data name="&gt;&gt;ToolStrip_Layers.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="Label_Layers.Size" type="System.Drawing.Size, System.Drawing">
+    <value>51, 28</value>
+  </data>
+  <data name="Label_Layers.Text" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="Button_Layer_Up.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="Button_Layer_Up.Size" type="System.Drawing.Size, System.Drawing">
+    <value>28, 28</value>
+  </data>
+  <data name="Button_Layer_Up.Text" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Button_Layer_Down.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="Button_Layer_Down.Size" type="System.Drawing.Size, System.Drawing">
+    <value>28, 28</value>
+  </data>
+  <data name="Button_Layer_Down.Text" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Button_Layer_Delete.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
+    <value>Magenta</value>
+  </data>
+  <data name="Button_Layer_Delete.Size" type="System.Drawing.Size, System.Drawing">
+    <value>28, 28</value>
+  </data>
+  <data name="Button_Layer_Delete.Text" xml:space="preserve">
+    <value>Delete layer</value>
+  </data>
+  <data name="Panel_Layers.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Right</value>
+  </data>
+  <data name="Panel_Layers.Location" type="System.Drawing.Point, System.Drawing">
+    <value>1236, 78</value>
+  </data>
+  <data name="Panel_Layers.Size" type="System.Drawing.Size, System.Drawing">
+    <value>230, 953</value>
+  </data>
+  <data name="Panel_Layers.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;Panel_Layers.Name" xml:space="preserve">
+    <value>Panel_Layers</value>
+  </data>
+  <data name="&gt;&gt;Panel_Layers.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Panel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;Panel_Layers.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;Panel_Layers.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

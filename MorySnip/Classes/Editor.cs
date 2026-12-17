@@ -1,5 +1,8 @@
-﻿using System.Drawing;
+﻿using System.ComponentModel;
+using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Morysoft.MorySnip.Classes;
 using Morysoft.MorySnip.Classes.Layers;
@@ -24,9 +27,42 @@ public partial class Editor
     private Point startPoint;
 
     private Layer? newLayer;
+    private Layer? selectedLayer;
+    private Rectangle selectedLayerBounds;
+
+    private readonly Pen selectionPen1 = new(Color.White, 1);
+    private readonly Pen selectionPen2 = new(Color.Black, 1) { DashStyle = DashStyle.Custom, DashPattern = new float[] { 3, 3 } };
 
     public event EventHandler? LastNumberChanged;
     public event EventHandler? CurrentPenWidthChanged;
+
+    /// <summary>
+    /// Occurs when the layers, their order or visibility, or the selected layer is changed.
+    /// </summary>
+    public event EventHandler? LayersChanged;
+
+    /// <summary>
+    /// Completed layers in the drawing order, the topmost layer is the last one.
+    /// </summary>
+    public IReadOnlyList<Layer> CurrentLayers => this.Layers;
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Layer? SelectedLayer
+    {
+        get => this.selectedLayer;
+        set
+        {
+            if (this.selectedLayer == value)
+            {
+                return;
+            }
+
+            this.selectedLayer = value;
+            this.selectedLayerBounds = value is null ? Rectangle.Empty : this.GetPaintedBounds(value);
+
+            this.OnLayersChanged();
+        }
+    }
 
     public int LastNumber
     {
@@ -77,10 +113,7 @@ public partial class Editor
         {
             this.previousSteps.Push(this.CreateStep());
 
-            var step = this.nextSteps.Pop();
-
-            this.BackgroundImage = step.Image;
-            this.LastNumber = step.LastNumber;
+            this.ApplyStep(this.nextSteps.Pop());
         }
     }
 
@@ -90,22 +123,107 @@ public partial class Editor
         {
             this.nextSteps.Push(this.CreateStep());
 
-            this.Layers.Clear();
-
-            var step = this.previousSteps.Pop();
-
-            this.ApplyStep(step);
+            this.ApplyStep(this.previousSteps.Pop());
         }
     }
 
-    public EditorStep CreateStep() => new(this.GetResult(), this.LastNumber, this.Layers.Select(l => l).ToList()); //TODO: clone every layer
+    public EditorStep CreateStep() => new(this.BackgroundImage, this.imagePosition, this.Size, this.LastNumber, this.Layers.ToList());
 
     public void ApplyStep(EditorStep step)
     {
         ArgumentNullException.ThrowIfNull(step);
 
+        this.Layers.Clear();
+        this.Layers.AddRange(step.Layers);
+
         this.BackgroundImage = step.Image;
+        this.Size = step.Size;
+        this.imagePosition = step.ImagePosition;
         this.LastNumber = step.LastNumber;
+
+        this.UpdateSelectionAfterLayersChange();
+    }
+
+    /// <summary>
+    /// Opens another image, the layers and the history of the previous one are discarded.
+    /// </summary>
+    public void LoadImage(Image image)
+    {
+        this.previousSteps.Clear();
+        this.nextSteps.Clear();
+        this.Layers.Clear();
+
+        this.BackgroundImage = image;
+
+        this.UpdateSelectionAfterLayersChange();
+    }
+
+    public void DeleteLayer(Layer layer)
+    {
+        var index = this.Layers.IndexOf(layer);
+
+        if (index < 0)
+        {
+            return;
+        }
+
+        this.CreateCheckpoint();
+        this.Layers.RemoveAt(index);
+        this.UpdateSelectionAfterLayersChange();
+    }
+
+    public void SetLayerVisible(Layer layer, bool visible)
+    {
+        var index = this.Layers.IndexOf(layer);
+
+        if (index < 0 || layer.Visible == visible)
+        {
+            return;
+        }
+
+        this.CreateCheckpoint();
+        this.Layers[index] = layer.WithVisible(visible);
+
+        if (this.selectedLayer == layer)
+        {
+            this.selectedLayer = this.Layers[index];
+        }
+
+        this.OnLayersChanged();
+    }
+
+    /// <param name="offset">Positive values move the layer to the top.</param>
+    public void MoveLayer(Layer layer, int offset)
+    {
+        var index = this.Layers.IndexOf(layer);
+        var newIndex = index + offset;
+
+        if (index < 0 || newIndex == index || newIndex < 0 || newIndex >= this.Layers.Count)
+        {
+            return;
+        }
+
+        this.CreateCheckpoint();
+        this.Layers.RemoveAt(index);
+        this.Layers.Insert(newIndex, layer);
+        this.OnLayersChanged();
+    }
+
+    private void UpdateSelectionAfterLayersChange()
+    {
+        if (this.selectedLayer is not null && !this.Layers.Contains(this.selectedLayer))
+        {
+            this.selectedLayer = null;
+        }
+
+        this.OnLayersChanged();
+    }
+
+    private void OnLayersChanged()
+    {
+        this.Refresh();
+
+        LayersChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Render()
@@ -116,6 +234,7 @@ public partial class Editor
 
         this.Layers.Clear();
         this.imagePosition = new Point();
+        this.UpdateSelectionAfterLayersChange();
     }
 
     public Bitmap GetResult()
@@ -133,10 +252,51 @@ public partial class Editor
 
         foreach (var l in this.Layers)
         {
-            l.Render(g);
+            if (l.Visible)
+            {
+                l.Render(g);
+            }
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Layers can paint outside of their <see cref="Layer.Bounds"/> (arrowheads, number badges, rotated texts), so measure the actual pixels.
+    /// </summary>
+    private Rectangle GetPaintedBounds(Layer layer)
+    {
+        using var image = new Bitmap(this.Width, this.Height, PixelFormat.Format32bppArgb);
+
+        using (var g = Graphics.FromImage(image))
+        {
+            layer.Render(g);
+        }
+
+        var data = image.LockBits(new Rectangle(Point.Empty, image.Size), ImageLockMode.ReadOnly, image.PixelFormat);
+        var row = new int[image.Width];
+        int left = image.Width, top = -1, right = -1, bottom = -1;
+
+        for (var y = 0; y < image.Height; y++)
+        {
+            Marshal.Copy(data.Scan0 + y * data.Stride, row, 0, row.Length);
+
+            var first = Array.FindIndex(row, p => p != 0);
+
+            if (first < 0)
+            {
+                continue;
+            }
+
+            left = Math.Min(left, first);
+            right = Math.Max(right, Array.FindLastIndex(row, p => p != 0));
+            top = top < 0 ? y : top;
+            bottom = y;
+        }
+
+        image.UnlockBits(data);
+
+        return top < 0 ? layer.Bounds : Rectangle.FromLTRB(left, top, right, bottom);
     }
 
     public Pen CurrentPen { get; private set; } = new Pen(Brushes.Red, 2) { StartCap = LineCap.Round, EndCap = LineCap.Round, Alignment = PenAlignment.Inset };
@@ -158,6 +318,7 @@ public partial class Editor
 
     public void RotateFlip(RotateFlipType value)
     {
+        this.CreateCheckpoint();
         this.Render();
         this.EditableImage?.RotateFlip(value);
         this.ResetImageSizeAndPosition();
@@ -186,7 +347,22 @@ public partial class Editor
 
         foreach (var l in this.Layers)
         {
-            l.Render(g);
+            if (l.Visible)
+            {
+                l.Render(g);
+            }
+        }
+
+        if (this.selectedLayer is not null)
+        {
+            var selection = Rectangle.Inflate(this.selectedLayerBounds, 4, 4);
+
+            selection.Intersect(new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+
+            g.SmoothingMode = SmoothingMode.None;
+            g.DrawRectangle(this.selectionPen1, selection);
+            g.DrawRectangle(this.selectionPen2, selection);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
         }
 
         this.newLayer?.Paint(g);
@@ -308,6 +484,8 @@ public partial class Editor
 
     private void BeginLayer(MouseEventArgs e)
     {
+        this.SelectedLayer = null;
+
         switch (this.PaintMode)
         {
             case EditorPaintMode.Line:
@@ -511,10 +689,17 @@ public partial class Editor
 
             this.CurrentPen.DashStyle = DashStyle.Solid;
 
+            this.newLayer.Ordinal = this.Layers
+                .Where(l => l.GetType() == this.newLayer.GetType())
+                .Select(l => l.Ordinal)
+                .DefaultIfEmpty()
+                .Max() + 1;
+
             this.Layers.Add(this.newLayer);
         }
 
         this.newLayer = null;
+        this.OnLayersChanged();
     }
 
     private void Editor_MouseWheel(object sender, MouseEventArgs e)

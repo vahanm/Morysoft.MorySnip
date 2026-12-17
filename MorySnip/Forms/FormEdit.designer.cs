@@ -37,7 +37,7 @@ namespace Morysoft.MorySnip
         {
             this.components = new System.ComponentModel.Container();
             var resources = new System.ComponentModel.ComponentResourceManager(typeof(FormEdit));
-            this.Panel_Image = new Panel();
+            this.Panel_Image = new ImagePanel();
             this.Editor_Main = new Editor();
             this.Resizer_Both = new Label();
             this.Resizer_Bottom = new Label();
@@ -123,12 +123,23 @@ namespace Morysoft.MorySnip
             this.toolStripSeparator15 = new ToolStripSeparator();
             this.Menu_PaintMode_Screenshot = new ToolStripButton();
             this.toolStripButton1 = new ToolStripButton();
+            this.Panel_Layers = new Panel();
+            this.List_Layers = new ListView();
+            this.Column_Layers_Name = new ColumnHeader();
+            this.Images_Layers = new ImageList(this.components);
+            this.ToolStrip_Layers = new ToolStrip();
+            this.Label_Layers = new ToolStripLabel();
+            this.Button_Layer_Up = new ToolStripButton();
+            this.Button_Layer_Down = new ToolStripButton();
+            this.Button_Layer_Delete = new ToolStripButton();
             this.Panel_Image.SuspendLayout();
             this.Menu_Numbers.SuspendLayout();
             this.ToolStrip_Standard.SuspendLayout();
             this.Menu_Pens.SuspendLayout();
             this.Menu_Size.SuspendLayout();
             this.ToolStrip_Draw.SuspendLayout();
+            this.Panel_Layers.SuspendLayout();
+            this.ToolStrip_Layers.SuspendLayout();
             this.SuspendLayout();
             // 
             // Panel_Image
@@ -153,6 +164,7 @@ namespace Morysoft.MorySnip
             this.Editor_Main.PaintMode = EditorPaintMode.Arrow;
             this.Editor_Main.QuickText = null;
             this.Editor_Main.LastNumberChanged += this.Editor_Main_LastNumberChanged;
+            this.Editor_Main.LayersChanged += this.Editor_Main_LayersChanged;
             this.Editor_Main.CurrentPenWidthChanged += this.Editor_Main_CurrentPenWidthChanged;
             this.Editor_Main.BackgroundImageChanged += this.Editor_Main_BackgroundImageChanged;
             // 
@@ -712,11 +724,83 @@ namespace Morysoft.MorySnip
             resources.ApplyResources(this.toolStripButton1, "toolStripButton1");
             this.toolStripButton1.Name = "toolStripButton1";
             // 
+            // Panel_Layers
+            // 
+            this.Panel_Layers.Controls.Add(this.List_Layers);
+            this.Panel_Layers.Controls.Add(this.ToolStrip_Layers);
+            resources.ApplyResources(this.Panel_Layers, "Panel_Layers");
+            this.Panel_Layers.Name = "Panel_Layers";
+            // 
+            // List_Layers
+            // 
+            this.List_Layers.CheckBoxes = true;
+            this.List_Layers.Columns.AddRange(new ColumnHeader[] { this.Column_Layers_Name });
+            resources.ApplyResources(this.List_Layers, "List_Layers");
+            this.List_Layers.FullRowSelect = true;
+            this.List_Layers.HeaderStyle = ColumnHeaderStyle.None;
+            this.List_Layers.HideSelection = false;
+            this.List_Layers.MultiSelect = false;
+            this.List_Layers.Name = "List_Layers";
+            this.List_Layers.ShowItemToolTips = true;
+            this.List_Layers.SmallImageList = this.Images_Layers;
+            this.List_Layers.UseCompatibleStateImageBehavior = false;
+            this.List_Layers.View = View.Details;
+            this.List_Layers.ItemChecked += this.List_Layers_ItemChecked;
+            this.List_Layers.SelectedIndexChanged += this.List_Layers_SelectedIndexChanged;
+            this.List_Layers.KeyDown += this.List_Layers_KeyDown;
+            // 
+            // Images_Layers
+            // 
+            this.Images_Layers.ColorDepth = ColorDepth.Depth32Bit;
+            resources.ApplyResources(this.Images_Layers, "Images_Layers");
+            this.Images_Layers.TransparentColor = Color.Transparent;
+            // 
+            // ToolStrip_Layers
+            // 
+            this.ToolStrip_Layers.GripStyle = ToolStripGripStyle.Hidden;
+            this.ToolStrip_Layers.ImageScalingSize = new Size(24, 24);
+            this.ToolStrip_Layers.Items.AddRange(new ToolStripItem[] { this.Label_Layers, this.Button_Layer_Delete, this.Button_Layer_Down, this.Button_Layer_Up });
+            resources.ApplyResources(this.ToolStrip_Layers, "ToolStrip_Layers");
+            this.ToolStrip_Layers.Name = "ToolStrip_Layers";
+            // 
+            // Label_Layers
+            // 
+            this.Label_Layers.Name = "Label_Layers";
+            resources.ApplyResources(this.Label_Layers, "Label_Layers");
+            // 
+            // Button_Layer_Up
+            // 
+            this.Button_Layer_Up.Alignment = ToolStripItemAlignment.Right;
+            this.Button_Layer_Up.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            this.Button_Layer_Up.Image = Properties.Resources.feather_chevron_up_32;
+            resources.ApplyResources(this.Button_Layer_Up, "Button_Layer_Up");
+            this.Button_Layer_Up.Name = "Button_Layer_Up";
+            this.Button_Layer_Up.Click += this.Button_Layer_Up_Click;
+            // 
+            // Button_Layer_Down
+            // 
+            this.Button_Layer_Down.Alignment = ToolStripItemAlignment.Right;
+            this.Button_Layer_Down.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            this.Button_Layer_Down.Image = Properties.Resources.feather_chevron_down_32;
+            resources.ApplyResources(this.Button_Layer_Down, "Button_Layer_Down");
+            this.Button_Layer_Down.Name = "Button_Layer_Down";
+            this.Button_Layer_Down.Click += this.Button_Layer_Down_Click;
+            // 
+            // Button_Layer_Delete
+            // 
+            this.Button_Layer_Delete.Alignment = ToolStripItemAlignment.Right;
+            this.Button_Layer_Delete.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            this.Button_Layer_Delete.Image = Properties.Resources.feather_trash_32;
+            resources.ApplyResources(this.Button_Layer_Delete, "Button_Layer_Delete");
+            this.Button_Layer_Delete.Name = "Button_Layer_Delete";
+            this.Button_Layer_Delete.Click += this.Button_Layer_Delete_Click;
+            // 
             // FormEdit
             // 
             resources.ApplyResources(this, "$this");
             this.AutoScaleMode = AutoScaleMode.Font;
             this.Controls.Add(this.Panel_Image);
+            this.Controls.Add(this.Panel_Layers);
             this.Controls.Add(this.ToolStrip_Draw);
             this.Controls.Add(this.ToolStrip_Standard);
             this.Name = "FormEdit";
@@ -731,6 +815,10 @@ namespace Morysoft.MorySnip
             this.Menu_Size.ResumeLayout(false);
             this.ToolStrip_Draw.ResumeLayout(false);
             this.ToolStrip_Draw.PerformLayout();
+            this.Panel_Layers.ResumeLayout(false);
+            this.Panel_Layers.PerformLayout();
+            this.ToolStrip_Layers.ResumeLayout(false);
+            this.ToolStrip_Layers.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
         }
@@ -831,7 +919,7 @@ namespace Morysoft.MorySnip
 
         private ToolStripButton Menu_PaintMode_Arrow;
 
-        private Panel Panel_Image;
+        private ImagePanel Panel_Image;
 
         private Label Resizer_Right;
 
@@ -891,5 +979,14 @@ namespace Morysoft.MorySnip
         private ToolStripSeparator toolStripSeparator15;
         private ToolStripButton Menu_PaintMode_Screenshot;
         private ToolStripButton toolStripButton1;
+        private Panel Panel_Layers;
+        private ListView List_Layers;
+        private ColumnHeader Column_Layers_Name;
+        private ImageList Images_Layers;
+        private ToolStrip ToolStrip_Layers;
+        private ToolStripLabel Label_Layers;
+        private ToolStripButton Button_Layer_Up;
+        private ToolStripButton Button_Layer_Down;
+        private ToolStripButton Button_Layer_Delete;
     }
 }

@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 using Morysoft.MorySnip.Classes;
+using Morysoft.MorySnip.Classes.Layers;
 using Morysoft.MorySnip.Modules;
 
 namespace Morysoft.MorySnip;
@@ -38,6 +39,9 @@ public partial class FormEdit
             this.AddNumberInNumbersMenu(num);
         }
 
+        this.InitializeLayerIcons();
+        this.UpdateLayersList();
+
         if (this.Screenshot is not null)
         {
             this.BackgroundImage = this.Screenshot.Image;
@@ -54,7 +58,7 @@ public partial class FormEdit
                 return;
             }
 
-            this.Editor_Main.BackgroundImage = (Image)value.Image.Clone();
+            this.Editor_Main.LoadImage((Image)value.Image.Clone());
         }
     }
 
@@ -120,9 +124,19 @@ public partial class FormEdit
         this.Editor_Main.CurrentPenWidth = Convert.ToSingle(e.ClickedItem.Text);
     }
 
-    private void Button_Back_Click(object sender, EventArgs e) => this.Editor_Main.Undo();
+    private void Button_Back_Click(object sender, EventArgs e)
+    {
+        this.Editor_Main.Undo();
+        this.MoveResizerLayoutHolder();
+        this.MoveResizers();
+    }
 
-    private void Button_Redo_Click(object sender, EventArgs e) => this.Editor_Main.Redo();
+    private void Button_Redo_Click(object sender, EventArgs e)
+    {
+        this.Editor_Main.Redo();
+        this.MoveResizerLayoutHolder();
+        this.MoveResizers();
+    }
 
     private void Button_Rotate_Left_Click(object sender, EventArgs e) => this.Editor_Main.RotateFlip(RotateFlipType.Rotate270FlipNone);
 
@@ -294,17 +308,11 @@ public partial class FormEdit
         this.Resizer_LayoutHolder.Location = this.Resizer_Both.Location;
     }
 
-    private void Render()
-    {
-        this.Editor_Main.Render();
-        this.Screenshot = this.Editor_Main.BackgroundImage;
-    }
-
     private void Save(PublishOptions options)
     {
-        this.Render();
+        Screenshot? screenshot = this.Editor_Main.GetResult();
 
-        if (this.Screenshot is null)
+        if (screenshot is null)
         {
             MessageBox.Show("Image not found.", "Can not save image.", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
@@ -313,7 +321,7 @@ public partial class FormEdit
 
         try
         {
-            Publisher.Publish(options, this.Screenshot);
+            Publisher.Publish(options, screenshot);
 
             this.Close();
         }
@@ -394,5 +402,151 @@ public partial class FormEdit
     private void Menu_PaintMode_Move_Click(object sender, EventArgs e)
     {
         this.Editor_Main.PaintMode = EditorPaintMode.Move;
+    }
+
+    private bool isLayersListUpdating;
+
+    private void InitializeLayerIcons()
+    {
+        var icons = this.List_Layers.SmallImageList!.Images;
+
+        if (icons.Count > 0)
+        {
+            return;
+        }
+
+        icons.Add(nameof(LayerArrow), this.Menu_PaintMode_Arrow.Image!);
+        icons.Add(nameof(LayerFree), this.Menu_PaintMode_Free.Image!);
+        icons.Add(nameof(LayerImage), Properties.Resources.feather_image);
+        icons.Add(nameof(LayerLine), this.Menu_PaintMode_Line.Image!);
+        icons.Add(nameof(LayerMagnifier), this.Menu_PaintMode_Magnifier.Image!);
+        icons.Add(nameof(LayerNumber), this.Menu_PaintMode_Numbers.Image!);
+        icons.Add(nameof(LayerOval), this.Menu_PaintMode_Oval.Image!);
+        icons.Add(nameof(LayerRect), this.Menu_PaintMode_Rect.Image!);
+        icons.Add(nameof(LayerRuler), this.Menu_PaintMode_Ruler.Image!);
+        icons.Add(nameof(LayerText), this.Menu_PaintMode_Text.Image!);
+    }
+
+    private static string GetLayerName(Layer layer) => layer switch
+    {
+        LayerText { Text: { Length: > 0 } text } => $"{Properties.Resources.LayerText}: {text}",
+        LayerText => $"{Properties.Resources.LayerText} {layer.Ordinal}",
+        LayerArrow => $"{Properties.Resources.LayerArrow} {layer.Ordinal}",
+        LayerFree => $"{Properties.Resources.LayerFree} {layer.Ordinal}",
+        LayerImage => $"{Properties.Resources.LayerImage} {layer.Ordinal}",
+        LayerLine => $"{Properties.Resources.LayerLine} {layer.Ordinal}",
+        LayerMagnifier => $"{Properties.Resources.LayerMagnifier} {layer.Ordinal}",
+        LayerNumber number => $"{Properties.Resources.LayerNumber} {number.Number}",
+        LayerOval => $"{Properties.Resources.LayerOval} {layer.Ordinal}",
+        LayerRect => $"{Properties.Resources.LayerRect} {layer.Ordinal}",
+        LayerRuler => $"{Properties.Resources.LayerRuler} {layer.Ordinal}",
+        _ => layer.GetType().Name,
+    };
+
+    /// <summary>
+    /// Updates the items in place, because it can be called from the events of the list itself.
+    /// </summary>
+    private void UpdateLayersList()
+    {
+        if (this.isLayersListUpdating)
+        {
+            return;
+        }
+
+        var layers = this.Editor_Main.CurrentLayers;
+        var selected = this.Editor_Main.SelectedLayer;
+        var items = this.List_Layers.Items;
+
+        this.isLayersListUpdating = true;
+        this.List_Layers.BeginUpdate();
+
+        while (items.Count > layers.Count)
+        {
+            items.RemoveAt(items.Count - 1);
+        }
+
+        while (items.Count < layers.Count)
+        {
+            items.Add(new ListViewItem());
+        }
+
+        for (var i = 0; i < layers.Count; i++)
+        {
+            // The topmost layer is the first in the list
+            var layer = layers[layers.Count - 1 - i];
+            var item = items[i];
+
+            item.Tag = layer;
+            item.Text = GetLayerName(layer);
+            item.ImageKey = layer.GetType().Name;
+            item.ForeColor = layer.Visible ? SystemColors.WindowText : SystemColors.GrayText;
+            item.Checked = layer.Visible;
+            item.Selected = layer == selected;
+
+            if (item.Selected)
+            {
+                item.Focused = true;
+                item.EnsureVisible();
+            }
+        }
+
+        this.Column_Layers_Name.Width = -2; // fill the remaining width
+
+        this.List_Layers.EndUpdate();
+        this.isLayersListUpdating = false;
+
+        this.Button_Layer_Delete.Enabled = selected is not null;
+        this.Button_Layer_Up.Enabled = selected is not null && layers[^1] != selected;
+        this.Button_Layer_Down.Enabled = selected is not null && layers[0] != selected;
+    }
+
+    private void Editor_Main_LayersChanged(object sender, EventArgs e) => this.UpdateLayersList();
+
+    private void List_Layers_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (this.isLayersListUpdating)
+        {
+            return;
+        }
+
+        this.Editor_Main.SelectedLayer = this.List_Layers.SelectedItems.Count > 0
+            ? this.List_Layers.SelectedItems[0].Tag as Layer
+            : null;
+    }
+
+    private void List_Layers_ItemChecked(object sender, ItemCheckedEventArgs e)
+    {
+        if (!this.isLayersListUpdating && e.Item.Tag is Layer layer)
+        {
+            this.Editor_Main.SetLayerVisible(layer, e.Item.Checked);
+        }
+    }
+
+    private void List_Layers_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.KeyData == Keys.Delete)
+        {
+            this.Button_Layer_Delete.PerformClick();
+        }
+    }
+
+    private void Button_Layer_Up_Click(object sender, EventArgs e) => this.MoveSelectedLayer(1);
+
+    private void Button_Layer_Down_Click(object sender, EventArgs e) => this.MoveSelectedLayer(-1);
+
+    private void MoveSelectedLayer(int offset)
+    {
+        if (this.Editor_Main.SelectedLayer is Layer layer)
+        {
+            this.Editor_Main.MoveLayer(layer, offset);
+        }
+    }
+
+    private void Button_Layer_Delete_Click(object sender, EventArgs e)
+    {
+        if (this.Editor_Main.SelectedLayer is Layer layer)
+        {
+            this.Editor_Main.DeleteLayer(layer);
+        }
     }
 }

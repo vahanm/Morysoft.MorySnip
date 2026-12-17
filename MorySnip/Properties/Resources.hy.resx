@@ -154,4 +154,34 @@
   <data name="feather_smile" type="System.Resources.ResXNullRef, System.Windows.Forms">
     <value />
   </data>
+  <data name="LayerArrow" xml:space="preserve">
+    <value>Սլաք</value>
+  </data>
+  <data name="LayerFree" xml:space="preserve">
+    <value>Ազատ</value>
+  </data>
+  <data name="LayerImage" xml:space="preserve">
+    <value>Նկար</value>
+  </data>
+  <data name="LayerLine" xml:space="preserve">
+    <value>Հատված</value>
+  </data>
+  <data name="LayerMagnifier" xml:space="preserve">
+    <value>Խոշորացույց</value>
+  </data>
+  <data name="LayerNumber" xml:space="preserve">
+    <value>Համար</value>
+  </data>
+  <data name="LayerOval" xml:space="preserve">
+    <value>Օվալ</value>
+  </data>
+  <data name="LayerRect" xml:space="preserve">
+    <value>Ուղղանկյուն</value>
+  </data>
+  <data name="LayerRuler" xml:space="preserve">
+    <value>Քանոն</value>
+  </data>
+  <data name="LayerText" xml:space="preserve">
+    <value>Տեքստ</value>
+  </data>
 </root>

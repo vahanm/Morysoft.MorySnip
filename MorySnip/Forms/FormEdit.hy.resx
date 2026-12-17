@@ -1737,6 +1737,18 @@
         AIABAADAAQAAwAEAAOADAADwBwAA
 </value>
   </data>
+  <data name="Label_Layers.Text" xml:space="preserve">
+    <value>Շերտեր</value>
+  </data>
+  <data name="Button_Layer_Up.Text" xml:space="preserve">
+    <value>Տեղափոխել վերև</value>
+  </data>
+  <data name="Button_Layer_Down.Text" xml:space="preserve">
+    <value>Տեղափոխել ներքև</value>
+  </data>
+  <data name="Button_Layer_Delete.Text" xml:space="preserve">
+    <value>Ջնջել շերտը</value>
+  </data>
   <data name="$this.Text" xml:space="preserve">
     <value>Խմբագրիչ</value>
   </data>

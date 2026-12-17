@@ -20,6 +20,25 @@ public abstract class Layer
 
     public virtual bool IsValid => true;
 
+    public bool Visible { get; private set; } = true;
+
+    /// <summary>
+    /// Distinguishes layers of the same type from each other.
+    /// </summary>
+    public int Ordinal { get; set; }
+
+    /// <summary>
+    /// Returns a copy, because undo steps share the completed layers and must not see the change.
+    /// </summary>
+    public Layer WithVisible(bool visible)
+    {
+        var copy = (Layer)this.MemberwiseClone();
+
+        copy.Visible = visible;
+
+        return copy;
+    }
+
     public virtual void Start(Point FirstPoint)
     {
         this.FirstPoint = FirstPoint;

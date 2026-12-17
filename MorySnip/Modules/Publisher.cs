@@ -1,5 +1,7 @@
-﻿using System.Drawing.Imaging;
+﻿using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using Microsoft.VisualBasic;
 using Morysoft.MorySnip.Classes;
@@ -174,7 +176,54 @@ public static class Publisher
         }
     }
 
-    public static bool PublishMultipleFrames(PublishOptions options, IEnumerable<Screenshot> screenshotes)
+    private static void SaveAnimatedGif(string path, Image[] frames, int intervalMilliseconds)
+    {
+        const int PropertyTagFrameDelay = 0x5100;
+        const int PropertyTagLoopCount = 0x5101;
+        const short PropertyTagTypeShort = 3;
+        const short PropertyTagTypeLong = 4;
+
+        static void setProperty(Image image, int id, short type, byte[] value)
+        {
+            // PropertyItem has no public constructor
+            var item = (PropertyItem)RuntimeHelpers.GetUninitializedObject(typeof(PropertyItem));
+
+            item.Id = id;
+            item.Type = type;
+            item.Len = value.Length;
+            item.Value = value;
+
+            image.SetPropertyItem(item);
+        }
+
+        var encoder = ImageCodecInfo.GetImageEncoders().First(e => e.FormatID == ImageFormat.Gif.Guid);
+        var delay = BitConverter.GetBytes(intervalMilliseconds / 10); // in 1/100 of a second
+
+        using var first = new Bitmap(frames[0]);
+
+        setProperty(first, PropertyTagFrameDelay, PropertyTagTypeLong, frames.SelectMany(_ => delay).ToArray());
+        setProperty(first, PropertyTagLoopCount, PropertyTagTypeShort, BitConverter.GetBytes((ushort)0)); // forever
+
+        using var parameters = new EncoderParameters(1);
+
+        void setSaveFlag(EncoderValue value) =>
+            parameters.Param[0] = new EncoderParameter(Encoder.SaveFlag, (long)value);
+
+        setSaveFlag(EncoderValue.MultiFrame);
+        first.Save(path, encoder, parameters);
+
+        setSaveFlag(EncoderValue.FrameDimensionTime);
+
+        foreach (var frame in frames.Skip(1))
+        {
+            first.SaveAdd(frame, parameters);
+        }
+
+        setSaveFlag(EncoderValue.Flush);
+        first.SaveAdd(parameters);
+    }
+
+    public static bool PublishMultipleFrames(PublishOptions options, IEnumerable<Screenshot> screenshotes, int intervalMilliseconds)
     {
         if (screenshotes is null)
         {
@@ -191,26 +240,12 @@ public static class Publisher
             return false;
         }
 
-        //var gEnc = new GifBitmapEncoder();
+        SaveAnimatedGif(path, screenshotes.Select(s => s.Image).ToArray(), intervalMilliseconds);
 
-        //foreach (Bitmap bmpImage in screenshotes)
-        //{
-        //    var bmp = bmpImage.GetHbitmap();
-        //    var src = Imaging.CreateBitmapSourceFromHBitmap(
-        //        bmp,
-        //        IntPtr.Zero,
-        //        Int32Rect.Empty,
-        //        BitmapSizeOptions.FromEmptyOptions());
-
-        //    gEnc.Frames.Add(BitmapFrame.Create(src));
-
-        //    //Marshal.FreeCoTaskMem(bmp); // recommended, handle memory leak
-        //}
-
-        //using (var fs = new FileStream(path, FileMode.Create))
-        //{
-        //    gEnc.Save(fs);
-        //}
+        if (options.HasFlag(PublishOptions.OpenFolder))
+        {
+            Interaction.Shell("explorer /select, \"" + path + "\"", AppWinStyle.NormalFocus);
+        }
 
         return true;
     }

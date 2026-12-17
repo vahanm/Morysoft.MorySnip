@@ -1,6 +1,6 @@
-﻿using System.Diagnostics;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.VisualBasic.Devices;
 using Morysoft.MorySnip.Classes;
@@ -129,7 +129,7 @@ public partial class FormSnippingTool
         this.Refresh();
     }
 
-    private void Crop(bool quickMode)
+    private async Task Crop(bool quickMode)
     {
         var images = new List<Screenshot>();
 
@@ -169,24 +169,47 @@ public partial class FormSnippingTool
                     return;
                 }
 
-                static void wait(int milliseconds) => Process.GetCurrentProcess().WaitForExit(milliseconds);
-
                 int waitMilliseconds = (int)acf.NumericUpDown_Start.Value * 1000;
                 int intervalMilliseconds = (int)acf.NumericUpDown_Interval.Value;
                 int count = (int)acf.NumericUpDown_Count.Value;
 
                 this.bordersOnlyMode = true;
                 this.Opacity = 1;
+                this.TopMost = true;
                 this.Show();
                 this.Refresh();
 
                 for (int i = 1, loopTo = count; i <= loopTo; i++)
                 {
-                    wait(i == 1 ? waitMilliseconds : intervalMilliseconds);
+                    // Keep the UI thread free, so the overlay doesn't freeze while waiting
+                    await Task.Delay(i == 1 ? waitMilliseconds : intervalMilliseconds);
+
+                    // Closed (Esc) while waiting
+                    if (this.IsDisposed)
+                    {
+                        return;
+                    }
+
                     capture();
                 }
 
-                Publisher.PublishMultipleFrames(PublishOptions.Package, images);
+                this.Hide();
+
+                if (images.Count == 1)
+                {
+                    Publisher.Publish(PublishOptions.CopyImage, images[0]);
+                }
+                else
+                {
+                    var options = PublishOptions.Package;
+
+                    if (Settings.OpenFolder)
+                    {
+                        options |= PublishOptions.OpenFolder;
+                    }
+
+                    Publisher.PublishMultipleFrames(options, images, intervalMilliseconds);
+                }
             }
         }
         else
@@ -382,8 +405,19 @@ public partial class FormSnippingTool
         this.Size = _virtualScreenSize;
     }
 
-    private void Form_SnippingTool_KeyDown(object sender, KeyEventArgs e)
+    private async void Form_SnippingTool_KeyDown(object sender, KeyEventArgs e)
     {
+        // Delayed capture is in progress, the area must not be changed
+        if (this.bordersOnlyMode)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                this.Close();
+            }
+
+            return;
+        }
+
         if (this.LastButton == MouseButtons.None)
         {
             switch (e.KeyCode)
@@ -407,7 +441,7 @@ public partial class FormSnippingTool
                     break;
 
                 case Keys.Enter:
-                    this.Crop(true);
+                    await this.Crop(true);
                     break;
             }
         }
@@ -415,6 +449,11 @@ public partial class FormSnippingTool
 
     private void Form_SnippingTool_KeyUp(object sender, KeyEventArgs e)
     {
+        if (this.bordersOnlyMode)
+        {
+            return;
+        }
+
         if (this.LastButton != MouseButtons.None)
         {
             this.CalculateArea();
@@ -442,16 +481,16 @@ public partial class FormSnippingTool
 
     private void Form_SnippingTool_MouseMove(object sender, MouseEventArgs e)
     {
-        if (e.Button == this.LastButton && this.LastButton != MouseButtons.None)
+        if (!this.bordersOnlyMode && e.Button == this.LastButton && this.LastButton != MouseButtons.None)
         {
             this.LastPoint = e.Location;
             this.CalculateArea();
         }
     }
 
-    private void Form_SnippingTool_MouseUp(object sender, MouseEventArgs e)
+    private async void Form_SnippingTool_MouseUp(object sender, MouseEventArgs e)
     {
-        if (e.Button != this.LastButton)
+        if (this.bordersOnlyMode || e.Button != this.LastButton)
         {
             return;
         }
@@ -460,7 +499,7 @@ public partial class FormSnippingTool
         {
             this.LastPoint = e.Location;
             this.CalculateArea();
-            this.Crop(this.LastButton == MouseButtons.Right);
+            await this.Crop(this.LastButton == MouseButtons.Right);
         }
         else if (e.Button == MouseButtons.Right && this.w < 3 && this.h < 3)
         {

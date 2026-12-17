@@ -111,7 +111,7 @@ namespace Morysoft.MorySnip
             0});
             this._NumericUpDown_Count.Name = "_NumericUpDown_Count";
             this._NumericUpDown_Count.Value = new decimal(new int[] {
-            10,
+            1,
             0,
             0,
             0});
